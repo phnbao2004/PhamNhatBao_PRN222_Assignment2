@@ -1,10 +1,100 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "FU News - Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container py-4">
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold text-primary">FU News Portal</h1>
+        <p class="lead text-muted">Explore the latest stories and campus highlights</p>
+    </div>
+
+    <div class="row justify-content-center mb-4">
+        <div class="col-md-8">
+            <form method="get" class="input-group shadow-sm">
+                <input type="text" name="searchTerm" value="@Model.SearchTerm"
+                       class="form-control border-0" placeholder="Search articles, tags, or categories..." />
+                <button type="submit" class="btn btn-primary px-4">🔍</button>
+                @if (!string.IsNullOrEmpty(Model.SearchTerm))
+                {
+                    <a href="/" class="btn btn-outline-secondary px-3">Clear</a>
+                }
+            </form>
+        </div>
+    </div>
+
+    @if (Model.NewsArticles.Any())
+    {
+        <div class="row g-4">
+            @foreach (var article in Model.NewsArticles)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card news-card h-100 border-0 shadow-sm">
+
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge bg-gradient bg-primary">@article.Category?.CategoryName</span>
+                                <small class="text-muted">@article.CreatedDate?.ToString("MMM dd, yyyy")</small>
+                            </div>
+
+                            <h5 class="card-title">@article.NewsTitle</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">@article.Headline</h6>
+                            <p class="card-text small">
+                                @if (!string.IsNullOrEmpty(article.NewsContent))
+                                {
+                                    @(article.NewsContent.Length > 150
+                                                            ? article.NewsContent.Substring(0, 150) + "..."
+                                                            : article.NewsContent)
+                                                }
+                            </p>
+
+                            @if (article.NewsTags.Any())
+                            {
+                                <div class="mb-2">
+                                    @foreach (var tag in article.NewsTags)
+                                    {
+                                        <span class="badge bg-secondary me-1">#@tag.Tag?.TagName</span>
+                                    }
+                                </div>
+                            }
+
+                            @if (!string.IsNullOrEmpty(article.NewsSource))
+                            {
+                                <small class="text-muted fst-italic">Source: @article.NewsSource</small>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-light border text-center shadow-sm" role="alert">
+            <h4 class="fw-semibold mb-2">No News Found</h4>
+            <p class="text-muted">
+                @(string.IsNullOrEmpty(Model.SearchTerm)
+                            ? "There are currently no news articles available."
+                            : $"No results found for “{Model.SearchTerm}”. Try different keywords.")
+        </p>
+    </div>
+        }
 </div>
+
+<style>
+    .news-card {
+        transition: all 0.3s ease-in-out;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+    .bg-gradient {
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+    }
+</style>
